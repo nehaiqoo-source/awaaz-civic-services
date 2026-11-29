@@ -88,6 +88,14 @@ function groupLabelOf(first: HTMLInputElement): string {
   return 'Choose one'
 }
 
+const EMAIL_HINT = /\be[-_ ]?mail\b|email|ईमेल|ई-मेल/i
+
+/** Many forms use a plain text box for email: recognise it from its autocomplete, name, id or label. */
+export function looksLikeEmail(el: HTMLInputElement, label: string): boolean {
+  if ((el.getAttribute('autocomplete') ?? '').toLowerCase().includes('email')) return true
+  return [el.name, el.id, label, el.getAttribute('placeholder') ?? ''].some((text) => EMAIL_HINT.test(text))
+}
+
 function isUsable(el: Control): boolean {
   return !el.disabled && !('readOnly' in el && el.readOnly) && isVisible(el)
 }
@@ -245,7 +253,9 @@ function scanControls(doc: Document, root: ParentNode): ScannedForm {
       const mapped: FieldDescriptor['type'] =
         type === 'email' || type === 'tel' || type === 'number' || type === 'date' || type === 'checkbox' || type === 'password'
           ? type
-          : 'text'
+          : looksLikeEmail(el, base.label)
+            ? 'email'
+            : 'text'
       fields.push({ ...base, type: mapped, maxLength: el.maxLength > 0 ? el.maxLength : undefined })
     }
     refs.set(id, { kind: 'single', el })

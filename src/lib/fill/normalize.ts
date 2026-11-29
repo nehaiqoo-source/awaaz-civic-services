@@ -74,21 +74,39 @@ const EMAIL_WORDS: ReadonlyArray<readonly [RegExp, string]> = [
   [/आउटलुक/g, 'outlook'],
   [/रेडिफ़?मेल/g, 'rediffmail'],
   [/कॉम|कोम/g, 'com'],
+  // How Indian English recognition often hears "gmail".
+  [/\b(ji|jee|gee|g)[\s-]?mail\b/gi, 'gmail'],
 ]
 
+const EMAIL_DIGIT_WORDS = new Set([
+  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+  'शून्य', 'एक', 'दो', 'तीन', 'चार', 'पांच', 'पाँच', 'छह', 'सात', 'आठ', 'नौ',
+  'ज़ीरो', 'जीरो', 'वन', 'टू', 'थ्री', 'फोर', 'फ़ोर', 'फाइव', 'फ़ाइव', 'सिक्स', 'सेवन', 'नाइन', 'नाईन',
+])
+
+/** "My email is ...", "mera email hai ...": the lead-in is not part of the address. */
+const EMAIL_LEAD_IN = /^(?:(?:my|mera|meri)\s+)?(?:e[-\s]?mail|ईमेल|ई-मेल|मेल)(?:\s+(?:id|address|आईडी))?\s+(?:is|hai|है)\s+|^(?:मेरा|मेरी)\s+(?:ईमेल|ई-मेल)(?:\s+आईडी)?\s+है\s+/i
+
 const EMAIL_REPLACEMENTS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\b(at the rate( of)?|at)\b|एट\s*द\s*रेट|एट/gi, '@'],
-  [/\b(dot|period)\b|डॉट|डाट/gi, '.'],
+  [/\b(at the rate( of)?|at ?the ?rate|attherate|at sign|at)\b|@\s*the\s*rate|एट\s*द\s*रेट|एट/gi, '@'],
+  [/\b(dot|period|point)\b|डॉट|डाट|प्वाइंट/gi, '.'],
   [/\b(underscore)\b|अंडरस्कोर/gi, '_'],
   [/\b(dash|hyphen|minus)\b|डैश|हाइफन/gi, '-'],
 ]
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/
 
 export function normalizeEmail(text: string): string | null {
-  let value = text.trim().toLowerCase()
+  let value = text.trim().toLowerCase().replace(EMAIL_LEAD_IN, '')
   for (const [pattern, replacement] of EMAIL_WORDS) value = value.replace(pattern, ` ${replacement} `)
   for (const [pattern, replacement] of EMAIL_REPLACEMENTS) value = value.replace(pattern, ` ${replacement} `)
-  value = value.replace(/\s+/g, '')
+  // Spoken digits inside the address: "neha one two three" → neha123. Sound-alikes such as "to" or "for"
+  // are left alone here, since they can be real parts of an address.
+  value = value
+    .split(/\s+/)
+    .map((word) => (EMAIL_DIGIT_WORDS.has(word) ? (DIGIT_WORDS[word] ?? word) : toAsciiDigits(word)))
+    .join('')
+  // Recognisers add a full stop or comma at the end; nothing else outside an address is kept.
+  value = value.replace(/[.,;:!?।]+$/, '').replace(/[^a-z0-9@._%+-]/g, '')
   return EMAIL_PATTERN.test(value) ? value : null
 }
 

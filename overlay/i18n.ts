@@ -8,6 +8,7 @@ const STRINGS = {
     options: 'विकल्प:',
     yesNo: 'हाँ या नहीं?',
     dateHint: 'दिन, महीना और साल बोलिए।',
+    emailHint: 'अंग्रेज़ी में बोलिए, जैसे: neha at the rate gmail dot com',
     manual: 'यह जानकारी सुरक्षा के लिए आप खुद भरिए।',
     fillYourself: 'आप खुद भरें:',
     retry: 'समझ नहीं आया, फिर से बोलिए।',
@@ -31,6 +32,7 @@ const STRINGS = {
     options: 'Options:',
     yesNo: 'Yes or no?',
     dateHint: 'Say day, month and year.',
+    emailHint: 'For example: neha at gmail dot com',
     manual: 'For your safety, please fill this one yourself.',
     fillYourself: 'Please fill yourself:',
     retry: 'Sorry, I did not catch that. Please say it again.',
@@ -69,6 +71,7 @@ export function questionFor(field: FieldDescriptor, lang: string): string {
   if (field.type === 'checkbox') parts.push(`${field.label}? ${t(lang, 'yesNo')}`)
   else parts.push(`${t(lang, 'ask')} ${field.label}`)
   if (field.type === 'date') parts.push(t(lang, 'dateHint'))
+  if (field.type === 'email') parts.push(t(lang, 'emailHint'))
   if ((field.type === 'select' || field.type === 'radio') && field.options && field.options.length <= MAX_SPOKEN_OPTIONS) {
     parts.push(`${t(lang, 'options')} ${field.options.map((o) => o.label).join(', ')}`)
   }

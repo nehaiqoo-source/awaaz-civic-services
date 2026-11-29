@@ -150,7 +150,7 @@ function blobs(t) {
 }
 
 const SCENES = {
-  intro: { dur: 6, draw(t) {
+  intro: { dur: 6, draw(t, data, dur) {
     const el = $('#intro')
     // Waveform first (someone speaking), then it collapses into the logo.
     const waveIn = prog(t, 0, 0.6), waveOut = prog(t, 1.6, 2.1)
@@ -174,11 +174,11 @@ const SCENES = {
     })
     const tag = $('#intro .tag'), tp = ease(prog(t, 3.4, 4.1))
     tag.style.opacity = String(tp); tag.style.transform = `translateY(${(1 - tp) * 30}px)`
-    el.style.opacity = String(ease((6 - t) / 0.5))
+    el.style.opacity = String(ease((dur - t) / 0.5))
   }},
 
-  problem: { dur: 10, draw(t) {
-    const el = $('#problem'); sceneFade(el, t, 10)
+  problem: { dur: 10, draw(t, data, dur) {
+    const el = $('#problem'); sceneFade(el, t, dur)
     const h = $('#problem h2'), hp = ease(prog(t, 0.2, 0.9))
     h.style.opacity = String(hp); h.style.transform = `translateX(${(1 - hp) * -80}px)`
     $$('.card', el).forEach((card, i) => {
@@ -192,8 +192,8 @@ const SCENES = {
     $('#problem .src').style.opacity = String(ease(prog(t, 3.5, 4.2)))
   }},
 
-  how: { dur: 8, draw(t) {
-    const el = $('#how'); sceneFade(el, t, 8)
+  how: { dur: 8, draw(t, data, dur) {
+    const el = $('#how'); sceneFade(el, t, dur)
     $('#how h2').style.opacity = String(ease(prog(t, 0.1, 0.7)))
     const steps = $$('.step', el), arrows = $$('.arrow', el)
     steps.forEach((s, i) => {
@@ -213,8 +213,8 @@ const SCENES = {
     n.style.opacity = String(np); n.style.transform = `translateY(${(1 - np) * 30}px)`
   }},
 
-  section: { dur: 2.6, draw(t, data) {
-    const el = $('#section'); sceneFade(el, t, 2.6)
+  section: { dur: 2.6, draw(t, data, dur) {
+    const el = $('#section'); sceneFade(el, t, dur)
     $('#section .n').textContent = data.n
     $('#section .t').textContent = data.t
     $('#section .s').textContent = data.s
@@ -227,12 +227,12 @@ const SCENES = {
     $('#section .s').style.opacity = String(sp); $('#section .s').style.transform = `translateX(${(1 - sp) * 80}px)`
   }},
 
-  placeholder: { dur: 3, draw(t, data) {
-    const el = $('#placeholder'); sceneFade(el, t, 3)
+  placeholder: { dur: 3, draw(t, data, dur) {
+    const el = $('#placeholder'); sceneFade(el, t, dur)
     $('#placeholder .a').textContent = data.t
   }},
 
-  outro: { dur: 7, draw(t) {
+  outro: { dur: 7, draw(t, data, dur) {
     const el = $('#outro'); el.style.opacity = String(ease(t / 0.4))
     const lp = back(prog(t, 0.1, 0.8))
     $('#outro .logo').style.transform = `scale(${lp}) rotate(${(1 - clamp(lp)) * -20}deg)`
@@ -249,10 +249,10 @@ const SCENES = {
 }
 
 /** Called by the renderer for every frame: shows one scene at time t (seconds). */
-window.show = (name, t, data = {}) => {
+window.show = (name, t, data = {}, dur = SCENES[name].dur) => {
   for (const s of $$('.scene')) s.classList.toggle('on', s.id === name)
   blobs(t)
-  SCENES[name].draw(t, data)
+  SCENES[name].draw(t, data, dur)
 }
 window.SCENE_DURATIONS = Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.dur]))
 window.show('intro', 3)

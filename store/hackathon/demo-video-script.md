@@ -1,27 +1,23 @@
 # Round 2 demo video: script (under 3 minutes)
 
-## Motion version (animated parts + your recordings)
+## Motion version (animated parts with voice-over + your one live recording)
 
-The animated parts are ready: intro, problem numbers, "how it works", four section titles and the outro (41 s in all,
-made from `store/hackathon/video/scenes.html`). You record four short screen clips with your real voice, and one command
-joins everything.
+The animated parts now carry a voice-over (macOS voices: Tara for English, Lekha for Hindi) and last about 62 s:
+intro, problem numbers, how it works, a "Live demo" title, and the outro. Your recording goes between the title and
+the outro and keeps your own voice, because it shows the product working.
 
-| Clip file (in `release/video/recordings/`) | What it shows | Keep it under |
-|---|---|---|
-| `1-saathi.mov` | Saathi chat: say the pension problem, get the service card | 30 s |
-| `2-form.mov` | Demo form filled by voice, Aadhaar skipped, you press Submit | 45 s |
-| `3-grievance.mov` | Complaint by voice, tracking ID read aloud | 35 s |
-| `4-anywhere.mov` | Extension writing a Hindi post on x.com (or the Android app) | 20 s |
-
-Together that is about 2:50. Then:
+1. Record one clip, **at most 1:55**, with QuickTime (File, New Screen Recording, Options: your microphone):
+   the Chrome extension filling a form or writing a post on x.com by voice, and Wispr Flow dictating into a text box.
+2. Save it as `release/video/recordings/demo.mov`.
+3. Run:
 
 ```bash
-node store/hackathon/video/render.mjs     # only if you changed scenes.html
-node store/hackathon/video/stitch.mjs     # writes release/video/awaaz-demo.mp4 and checks it is under 3:00
+node store/hackathon/video/stitch.mjs
 ```
 
-Record each clip with QuickTime (File, New Screen Recording, Options: your microphone). Start talking right away and
-stop as soon as the step is done: the animated titles already introduce each part.
+It writes `release/video/awaaz-demo.mp4` and refuses anything over 3:00. To change the narration, edit the `say`
+lines in `store/hackathon/video/render.mjs` and run `node store/hackathon/video/render.mjs` first
+(`VOICE_EN=Aman` picks another voice).
 
 ## Plain version
 

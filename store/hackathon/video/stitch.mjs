@@ -1,8 +1,7 @@
 // Joins the animated parts with your four screen recordings into one YouTube-ready video.
 //
 // 1. node store/hackathon/video/render.mjs          (once: renders the animated parts)
-// 2. Put your recordings in release/video/recordings/ named:
-//      1-saathi.mov  2-form.mov  3-grievance.mov  4-anywhere.mov   (.mov, .mp4 or .m4v all work)
+// 2. Put your live recording in release/video/recordings/demo.mov (.mov, .mp4 or .m4v all work)
 // 3. node store/hackathon/video/stitch.mjs            → release/video/awaaz-demo.mp4
 //
 // A missing recording is replaced by a grey "goes here" card, so you can preview the flow before recording.
@@ -56,20 +55,31 @@ function normalize(input, output) {
   ], { stdio: 'inherit' })
 }
 
-const SEQUENCE = [
+// Default cut: animated intro, then your one live recording (extension + Wispr Flow), then the outro.
+// Set CUT=four to use four separate recordings (1-saathi, 2-form, 3-grievance, 4-anywhere) instead.
+const SINGLE = [
+  { part: '01-intro' },
+  { part: '02-problem' },
+  { part: '03-how' },
+  { part: '05-section-live' },
+  { recording: 'demo', placeholder: 'placeholder-demo' },
+  { part: '12-outro' },
+]
+const FOUR = [
   { part: '01-intro' },
   { part: '02-problem' },
   { part: '03-how' },
   { part: '04-section-saathi' },
-  { recording: '1-saathi', placeholder: 'placeholder-saathi' },
+  { recording: '1-saathi', placeholder: 'placeholder-demo' },
   { part: '06-section-form' },
-  { recording: '2-form', placeholder: 'placeholder-form' },
+  { recording: '2-form', placeholder: 'placeholder-demo' },
   { part: '08-section-grievance' },
-  { recording: '3-grievance', placeholder: 'placeholder-grievance' },
+  { recording: '3-grievance', placeholder: 'placeholder-demo' },
   { part: '10-section-anywhere' },
-  { recording: '4-anywhere', placeholder: 'placeholder-anywhere' },
+  { recording: '4-anywhere', placeholder: 'placeholder-demo' },
   { part: '12-outro' },
 ]
+const SEQUENCE = process.env.CUT === 'four' ? FOUR : SINGLE
 
 const files = []
 const missing = []

@@ -1,9 +1,10 @@
-node_modules
-.next
-mobile
-release
-docs
-extension/dist
-data
-.claude
-tests
+# Anchored with a leading slash: a bare "mobile" would also drop src/app/mobile (the /mobile page).
+/node_modules
+/.next
+/mobile
+/release
+/docs
+/extension/dist
+/data
+/.claude
+/tests

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Awaaz video scenes</title>
+<style>
+  :root { --ink:#1c2433; --cream:#faf6ee; --orange:#E8701A; --deep:#b8460f; --mute:#5b6475; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; overflow:hidden; background:var(--cream); }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, 'Kohinoor Devanagari', 'Devanagari Sangam MN', sans-serif; color:var(--ink); }
+  .scene { position:absolute; inset:0; display:none; }
+  .scene.on { display:block; }
+  .center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .hi { font-family: 'Kohinoor Devanagari', 'Devanagari Sangam MN', system-ui, sans-serif; }
+  .blob { position:absolute; border-radius:50%; filter:blur(60px); opacity:.35; }
+
+  /* Intro */
+  #intro .ring { position:absolute; left:50%; top:42%; width:220px; height:220px; margin:-110px 0 0 -110px; border-radius:50%; border:6px solid var(--orange); }
+  #intro .logo { position:absolute; left:50%; top:42%; width:180px; height:180px; margin:-90px 0 0 -90px; border-radius:40px; box-shadow:0 20px 60px rgba(184,70,15,.35); }
+  #intro .title { position:absolute; left:0; right:0; text-align:center; top:60%; font-size:120px; font-weight:800; letter-spacing:-2px; }
+  #intro .title span { display:inline-block; }
+  #intro .tag { position:absolute; left:0; right:0; text-align:center; top:76%; font-size:44px; color:var(--mute); }
+  #intro .wave { position:absolute; left:50%; top:42%; display:flex; gap:12px; align-items:center; transform:translate(-50%,-50%); }
+  #intro .wave i { display:block; width:14px; border-radius:7px; background:var(--orange); }
+
+  /* Problem */
+  #problem h2 { position:absolute; left:140px; top:110px; font-size:72px; font-weight:800; }
+  #problem h2 em { font-style:normal; color:var(--deep); }
+  #problem .cards { position:absolute; left:140px; right:140px; top:300px; display:grid; grid-template-columns:repeat(3,1fr); gap:48px; }
+  #problem .card { background:#fff; border-radius:32px; padding:48px 44px; box-shadow:0 18px 50px rgba(28,36,51,.10); border-top:10px solid var(--orange); }
+  #problem .num { font-size:104px; font-weight:800; color:var(--deep); line-height:1; }
+  #problem .lbl { margin-top:22px; font-size:36px; line-height:1.3; }
+  #problem .src { position:absolute; left:140px; bottom:70px; font-size:24px; color:var(--mute); }
+
+  /* How it works */
+  #how h2 { position:absolute; left:0; right:0; top:120px; text-align:center; font-size:76px; font-weight:800; }
+  #how .steps { position:absolute; left:120px; right:120px; top:340px; display:flex; align-items:center; justify-content:space-between; }
+  #how .step { width:440px; text-align:center; }
+  #how .icon { width:220px; height:220px; margin:0 auto; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:110px; box-shadow:0 18px 50px rgba(28,36,51,.12); border:8px solid var(--orange); }
+  #how .st { margin-top:36px; font-size:48px; font-weight:800; }
+  #how .sh { margin-top:10px; font-size:34px; color:var(--mute); }
+  #how .arrow { font-size:90px; color:var(--orange); font-weight:800; }
+  #how .note { position:absolute; left:0; right:0; bottom:110px; text-align:center; font-size:44px; font-weight:700; }
+  #how .note b { background:var(--ink); color:#fff; padding:10px 28px; border-radius:16px; }
+
+  /* Section card */
+  #section { background:var(--ink); color:#fff; }
+  #section .n { position:absolute; left:160px; top:330px; font-size:230px; font-weight:800; color:var(--orange); line-height:1; }
+  #section .t { position:absolute; left:160px; top:600px; font-size:96px; font-weight:800; }
+  #section .s { position:absolute; left:160px; top:740px; font-size:50px; color:#c8cfdb; }
+  #section .bar { position:absolute; left:160px; top:570px; height:10px; background:var(--orange); border-radius:5px; }
+
+  /* Placeholder (preview only) */
+  #placeholder { background:#e9e4d8; }
+  #placeholder .box { position:absolute; inset:80px; border:8px dashed #b9b1a0; border-radius:40px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  #placeholder .a { font-size:70px; font-weight:800; }
+  #placeholder .b { margin-top:20px; font-size:40px; color:var(--mute); }
+
+  /* Outro */
+  #outro .logo { position:absolute; left:50%; top:180px; width:170px; height:170px; margin-left:-85px; border-radius:38px; }
+  #outro .t { position:absolute; left:0; right:0; text-align:center; top:390px; font-size:100px; font-weight:800; }
+  #outro .s { position:absolute; left:0; right:0; text-align:center; top:530px; font-size:44px; color:var(--mute); }
+  #outro .pills { position:absolute; left:0; right:0; top:660px; display:flex; justify-content:center; gap:28px; }
+  #outro .pill { font-size:36px; font-weight:700; padding:18px 34px; border-radius:999px; background:#fff; border:4px solid var(--orange); }
+  #outro .links { position:absolute; left:0; right:0; text-align:center; top:820px; font-size:46px; font-weight:700; color:var(--deep); }
+</style>
+</head>
+<body>
+  <div class="blob" id="b1" style="width:700px;height:700px;background:#E8701A;left:-200px;top:-200px"></div>
+  <div class="blob" id="b2" style="width:600px;height:600px;background:#f3b27a;right:-150px;bottom:-200px"></div>
+
+  <section class="scene" id="intro">
+    <div class="ring"></div>
+    <div class="wave"></div>
+    <img class="logo" src="../../../public/icon-512.png" alt="">
+    <div class="title"></div>
+    <div class="tag"><span class="hi">बोलिए, फ़ॉर्म भर जाएगा</span> · Public services for people who can't fill a form</div>
+  </section>
+
+  <section class="scene" id="problem">
+    <h2>The form is the <em>barrier</em>, not the service</h2>
+    <div class="cards">
+      <div class="card"><div class="num" data-to="19.1" data-dec="1" data-suf="%">0</div><div class="lbl">of Indians aged 7+ cannot read or write <span class="hi">(PLFS 2023-24)</span></div></div>
+      <div class="card"><div class="num" data-to="1.5" data-dec="1" data-suf=" lakh">0</div><div class="lbl">public grievances filed on CPGRAMS a month (Sep–Oct 2025 average)</div></div>
+      <div class="card"><div class="num" data-to="548" data-dec="0" data-suf="M">0</div><div class="lbl">rural internet users. 1 in 5 Indians online already use voice</div></div>
+    </div>
+    <div class="src">Sources: PLFS 2023-24 · DARPG CPGRAMS monthly reports (Sep–Oct 2025) · IAMAI Internet in India 2024</div>
+  </section>
+
+  <section class="scene" id="how">
+    <h2>How Awaaz works</h2>
+    <div class="steps">
+      <div class="step"><div class="icon">🎤</div><div class="st">Speak</div><div class="sh hi">हिंदी या English में बोलिए</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="icon">🧠</div><div class="st">Awaaz understands</div><div class="sh">On-device rules first</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="icon">📝</div><div class="st">Form gets filled</div><div class="sh">Read back aloud</div></div>
+    </div>
+    <div class="note">You check it, and <b>you press Submit yourself</b></div>
+  </section>
+
+  <section class="scene" id="section">
+    <div class="n"></div>
+    <div class="bar"></div>
+    <div class="t"></div>
+    <div class="s"></div>
+  </section>
+
+  <section class="scene" id="placeholder">
+    <div class="box"><div class="a"></div><div class="b">Your screen recording goes here</div></div>
+  </section>
+
+  <section class="scene" id="outro">
+    <img class="logo" src="../../../public/icon-512.png" alt="">
+    <div class="t">Awaaz · <span class="hi">आवाज़</span></div>
+    <div class="s">Voice-first civic services for India</div>
+    <div class="pills">
+      <div class="pill">Open source</div>
+      <div class="pill">docker compose up</div>
+      <div class="pill">No keys needed</div>
+      <div class="pill">Web · Extension · Android</div>
+    </div>
+    <div class="links">www.awaaz.help · github.com/nehaiqoo-source/awaaz-civic-services</div>
+  </section>
+
+<script>
+const clamp = (x) => Math.max(0, Math.min(1, x))
+const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3) }
+const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+const prog = (t, a, b) => clamp((t - a) / (b - a))
+const $ = (s, r = document) => r.querySelector(s)
+const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+
+// Build the intro title letters and the waveform bars once.
+const TITLE = 'Awaaz · '
+const titleEl = $('#intro .title')
+for (const ch of TITLE) { const s = document.createElement('span'); s.textContent = ch === ' ' ? ' ' : ch; titleEl.appendChild(s) }
+const hiSpan = document.createElement('span'); hiSpan.className = 'hi'; hiSpan.textContent = 'आवाज़'; titleEl.appendChild(hiSpan)
+const wave = $('#intro .wave')
+for (let i = 0; i < 24; i++) wave.appendChild(document.createElement('i'))
+
+/** Fades a whole scene in at the start and out at the end. */
+function sceneFade(el, t, dur) {
+  el.style.opacity = String(Math.min(ease(t / 0.4), ease((dur - t) / 0.4)))
+}
+
+function blobs(t) {
+  $('#b1').style.transform = `translate(${Math.sin(t * 0.6) * 60}px, ${Math.cos(t * 0.5) * 40}px)`
+  $('#b2').style.transform = `translate(${Math.cos(t * 0.4) * 50}px, ${Math.sin(t * 0.7) * 50}px)`
+}
+
+const SCENES = {
+  intro: { dur: 6, draw(t) {
+    const el = $('#intro')
+    // Waveform first (someone speaking), then it collapses into the logo.
+    const waveIn = prog(t, 0, 0.6), waveOut = prog(t, 1.6, 2.1)
+    $$('i', wave).forEach((bar, i) => {
+      const h = 30 + Math.abs(Math.sin(t * 7 + i * 0.55)) * 150 * (0.4 + 0.6 * Math.abs(Math.sin(i * 0.9)))
+      bar.style.height = `${h * ease(waveIn) * (1 - ease(waveOut))}px`
+    })
+    wave.style.opacity = String(1 - ease(waveOut))
+    const logoIn = back(prog(t, 1.8, 2.5))
+    const logo = $('#intro .logo')
+    logo.style.transform = `scale(${logoIn})`
+    logo.style.opacity = String(clamp(prog(t, 1.8, 2.1)))
+    const ring = $('#intro .ring')
+    const r = prog(t, 2.2, 3.4)
+    ring.style.transform = `scale(${1 + ease(r) * 1.4})`
+    ring.style.opacity = String(r > 0 ? 1 - ease(r) : 0)
+    $$('span', titleEl).forEach((s, i) => {
+      const p = ease(prog(t, 2.4 + i * 0.06, 3.0 + i * 0.06))
+      s.style.opacity = String(p)
+      s.style.transform = `translateY(${(1 - p) * 60}px)`
+    })
+    const tag = $('#intro .tag'), tp = ease(prog(t, 3.4, 4.1))
+    tag.style.opacity = String(tp); tag.style.transform = `translateY(${(1 - tp) * 30}px)`
+    el.style.opacity = String(ease((6 - t) / 0.5))
+  }},
+
+  problem: { dur: 10, draw(t) {
+    const el = $('#problem'); sceneFade(el, t, 10)
+    const h = $('#problem h2'), hp = ease(prog(t, 0.2, 0.9))
+    h.style.opacity = String(hp); h.style.transform = `translateX(${(1 - hp) * -80}px)`
+    $$('.card', el).forEach((card, i) => {
+      const p = back(prog(t, 1 + i * 0.5, 1.8 + i * 0.5))
+      card.style.opacity = String(clamp(prog(t, 1 + i * 0.5, 1.4 + i * 0.5)))
+      card.style.transform = `translateY(${(1 - p) * 120}px)`
+      const num = $('.num', card), to = Number(num.dataset.to), dec = Number(num.dataset.dec)
+      const c = ease(prog(t, 1.3 + i * 0.5, 3.3 + i * 0.5))
+      num.textContent = (to * c).toFixed(dec) + num.dataset.suf
+    })
+    $('#problem .src').style.opacity = String(ease(prog(t, 3.5, 4.2)))
+  }},
+
+  how: { dur: 8, draw(t) {
+    const el = $('#how'); sceneFade(el, t, 8)
+    $('#how h2').style.opacity = String(ease(prog(t, 0.1, 0.7)))
+    const steps = $$('.step', el), arrows = $$('.arrow', el)
+    steps.forEach((s, i) => {
+      const p = back(prog(t, 0.6 + i * 1.1, 1.3 + i * 1.1))
+      s.style.opacity = String(clamp(prog(t, 0.6 + i * 1.1, 0.9 + i * 1.1)))
+      s.style.transform = `scale(${0.6 + 0.4 * p})`
+      // The active step pulses.
+      const icon = $('.icon', s)
+      const active = t > 0.6 + i * 1.1 && t < 1.7 + i * 1.1
+      icon.style.boxShadow = active ? `0 0 0 ${18 + Math.sin(t * 10) * 8}px rgba(232,112,26,.25)` : '0 18px 50px rgba(28,36,51,.12)'
+    })
+    arrows.forEach((a, i) => {
+      const p = ease(prog(t, 1.2 + i * 1.1, 1.6 + i * 1.1))
+      a.style.opacity = String(p); a.style.transform = `translateX(${(1 - p) * -40}px)`
+    })
+    const n = $('#how .note'), np = ease(prog(t, 4.2, 4.9))
+    n.style.opacity = String(np); n.style.transform = `translateY(${(1 - np) * 30}px)`
+  }},
+
+  section: { dur: 2.6, draw(t, data) {
+    const el = $('#section'); sceneFade(el, t, 2.6)
+    $('#section .n').textContent = data.n
+    $('#section .t').textContent = data.t
+    $('#section .s').textContent = data.s
+    const np = back(prog(t, 0.1, 0.7))
+    $('#section .n').style.transform = `scale(${np})`
+    $('#section .n').style.transformOrigin = 'left bottom'
+    $('#section .bar').style.width = `${ease(prog(t, 0.3, 1.0)) * 900}px`
+    const tp = ease(prog(t, 0.4, 1.0)), sp = ease(prog(t, 0.7, 1.3))
+    $('#section .t').style.opacity = String(tp); $('#section .t').style.transform = `translateX(${(1 - tp) * 80}px)`
+    $('#section .s').style.opacity = String(sp); $('#section .s').style.transform = `translateX(${(1 - sp) * 80}px)`
+  }},
+
+  placeholder: { dur: 3, draw(t, data) {
+    const el = $('#placeholder'); sceneFade(el, t, 3)
+    $('#placeholder .a').textContent = data.t
+  }},
+
+  outro: { dur: 7, draw(t) {
+    const el = $('#outro'); el.style.opacity = String(ease(t / 0.4))
+    const lp = back(prog(t, 0.1, 0.8))
+    $('#outro .logo').style.transform = `scale(${lp}) rotate(${(1 - clamp(lp)) * -20}deg)`
+    const tp = ease(prog(t, 0.5, 1.1)), sp = ease(prog(t, 0.9, 1.5))
+    $('#outro .t').style.opacity = String(tp); $('#outro .t').style.transform = `translateY(${(1 - tp) * 40}px)`
+    $('#outro .s').style.opacity = String(sp)
+    $$('.pill', el).forEach((p, i) => {
+      const v = back(prog(t, 1.5 + i * 0.25, 2.1 + i * 0.25))
+      p.style.opacity = String(clamp(prog(t, 1.5 + i * 0.25, 1.8 + i * 0.25)))
+      p.style.transform = `scale(${v})`
+    })
+    $('#outro .links').style.opacity = String(ease(prog(t, 2.8, 3.5)))
+  }},
+}
+
+/** Called by the renderer for every frame: shows one scene at time t (seconds). */
+window.show = (name, t, data = {}) => {
+  for (const s of $$('.scene')) s.classList.toggle('on', s.id === name)
+  blobs(t)
+  SCENES[name].draw(t, data)
+}
+window.SCENE_DURATIONS = Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.dur]))
+window.show('intro', 3)
+</script>
+</body>
+</html>

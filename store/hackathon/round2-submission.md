@@ -13,4 +13,4 @@ Before pressing Submit:
 3. After Submit, the site checks the links and the deck within about a minute. If something fails it goes back to draft and you get an email; fix it and submit again before the deadline.
 4. Do not change the GitHub repo history or take the site down until results (2 Dec), or until Round 3 ends if shortlisted.
 
-Not required, but useful: sign in to Wispr Flow with the email you registered with (the dashboard says "Not detected yet"; it only affects Round 1 prize eligibility).
+Wispr Flow is not required for Round 2 ("Wispr verification is not required"). It only affected Round 1 prize eligibility, and the sign-up was done before Activity 3.

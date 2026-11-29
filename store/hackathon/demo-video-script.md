@@ -12,7 +12,7 @@ Aim for 2:40 so you have room.
 | 0:15 to 0:50 | Saathi chat (/saathi), Hindi selected, tick "Read answers aloud" | Tap the mic and say: "Meri pension teen mahine se nahi aayi." Saathi asks "Which kind of pension?" aloud. Tap or say the old age / widow option. The service card appears and is read aloud. Point at "Keep ready" and "Open official site". |
 | 0:50 to 1:50 | Demo form (/demo-form) | Tap the Awaaz button. Answer each spoken question by voice: your name, mobile number, date of birth, state and the reason. Show it filling each field and reading it back. Show that an Aadhaar or OTP field is skipped with "type this yourself". Show the final read-back, then press Submit yourself and say "Awaaz never presses Submit for you." |
 | 1:50 to 2:25 | Complaint page (/grievance) | Tap "Tap and speak" and say: "Hamari gali mein do hafte se paani nahi aa raha." Optionally add a photo. Show the draft, submit it, and show the tracking ID being read aloud. |
-| 2:25 to 2:45 | Android app home (emulator or phone) or the browser extension on another site | "The same voice flow works in the Android app and as a Chrome extension on any website." |
+| 2:25 to 2:45 | Chrome extension on x.com (or the Android app) | Click into the post box, press Option+Shift+A, Start, and say a short Hindi post. It is written into the post box. "The same voice works as a Chrome extension on any website, and in the Android app." |
 | 2:45 to 3:00 | GitHub repo page | "Open source, runs with docker compose up, no keys needed. Awaaz: public services for people who can't fill a form." |
 
 Before uploading:

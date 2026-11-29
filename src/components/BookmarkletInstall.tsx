@@ -5,15 +5,15 @@ import { bookmarkletFor } from '@/lib/load-overlay'
 
 const noopSubscribe = () => () => {}
 
-export function BookmarkletInstall() {
+function useBookmarklet(): string {
   const origin = useSyncExternalStore(noopSubscribe, () => window.location.origin, () => '')
-  const code = origin ? bookmarkletFor(origin) : ''
-  const [copied, setCopied] = useState<'yes' | 'no' | null>(null)
+  return origin ? bookmarkletFor(origin) : ''
+}
 
-  // React refuses javascript: URLs as props, so the draggable link gets its href set directly on the element.
-  const setLink = (node: HTMLAnchorElement | null) => {
-    if (node && code) node.setAttribute('href', code)
-  }
+/** The bookmark code with a Copy button (phones). */
+export function BookmarkletCopy() {
+  const code = useBookmarklet()
+  const [copied, setCopied] = useState<'yes' | 'no' | null>(null)
 
   async function copy() {
     try {
@@ -25,23 +25,42 @@ export function BookmarkletInstall() {
   }
 
   return (
-    <section className="card" aria-labelledby="bm-title">
-      <h2 id="bm-title">1. Get the Awaaz button</h2>
-      <p>Desktop: drag this to your bookmarks bar.</p>
-      <p>
-        <a ref={setLink} className="bookmarklet" onClick={(e) => e.preventDefault()}>
-          Awaaz आवाज़
-        </a>
-      </p>
-      <p>Phone: copy the code, then save a new bookmark and paste it as the address.</p>
-      <textarea readOnly rows={4} value={code} aria-label="Bookmarklet code" onFocus={(e) => e.currentTarget.select()} />
-      <div className="actions">
-        <button type="button" className="secondary" onClick={copy} disabled={!code}>
-          Copy code
+    <div className="bm-copy">
+      <div>
+        <button type="button" className="primary bm-copy-button" onClick={copy} disabled={!code}>
+          Copy code · कोड कॉपी करें
         </button>
       </div>
-      {copied === 'yes' && <p role="status">Copied.</p>}
-      {copied === 'no' && <p role="alert" className="error">Could not copy. Select the code above and copy it manually.</p>}
-    </section>
+      {copied === 'yes' && (
+        <p role="status">
+          Copied. Now follow the steps for your phone below. <span lang="hi">कॉपी हो गया। अब नीचे अपने फ़ोन के कदम देखें।</span>
+        </p>
+      )}
+      {copied === 'no' && (
+        <p role="alert" className="error">
+          Could not copy. Press and hold inside the box below, choose Select all, then Copy.
+        </p>
+      )}
+      <details>
+        <summary>See the code · कोड देखें</summary>
+        <textarea readOnly rows={4} value={code} aria-label="Bookmark code" onFocus={(e) => e.currentTarget.select()} />
+      </details>
+    </div>
+  )
+}
+
+/** A link to drag onto the bookmarks bar (computers). */
+export function BookmarkletDrag() {
+  const code = useBookmarklet()
+  // React refuses javascript: URLs as props, so the href is set directly on the element.
+  const setLink = (node: HTMLAnchorElement | null) => {
+    if (node && code) node.setAttribute('href', code)
+  }
+  return (
+    <p>
+      <a ref={setLink} className="bookmarklet" onClick={(e) => e.preventDefault()}>
+        Awaaz आवाज़
+      </a>
+    </p>
   )
 }

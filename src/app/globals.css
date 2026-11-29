@@ -185,3 +185,7 @@ label.inline input { width: auto; }
 .site-header nav { display: flex; gap: 16px; font-weight: 600; font-size: 15px; }
 .site-header nav a { color: var(--accent); text-underline-offset: 3px; }
 .eyebrow a { color: inherit; text-underline-offset: 3px; }
+.bm-copy { display: grid; gap: 12px; }
+.bm-copy details textarea { margin-top: 10px; width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+.steps code, .card p code { background: #f3eee3; padding: 1px 6px; border-radius: 6px; font-size: 0.95em; }
+.bm-copy-button { width: 100%; }

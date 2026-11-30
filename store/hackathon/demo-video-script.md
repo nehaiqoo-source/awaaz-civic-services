@@ -8,12 +8,17 @@ the outro and keeps your own voice, because it shows the product working.
 
 1. Record one clip, **at most 1:55**, with QuickTime (File, New Screen Recording, Options: your microphone):
    the Chrome extension filling a form or writing a post on x.com by voice, and Wispr Flow dictating into a text box.
-2. Save it as `release/video/recordings/demo.mov`.
+2. Save it as `release/video/recordings/demo.mov`. A longer clip also works: save it as
+   `release/video/recordings/demo-raw.mp4` and run `node store/hackathon/video/edit-demo.mjs`, which keeps
+   START..END (env vars, in seconds) and plays long pauses at 4x, writing `demo.mp4`. Check the first frames for
+   Chrome's autofill list: it shows saved names and emails.
 3. Run:
 
 ```bash
 node store/hackathon/video/stitch.mjs
 ```
+
+The submitted video was made this way: a 3:42 recording became 1:51, and the whole video is 2:53.
 
 It writes `release/video/awaaz-demo.mp4` and refuses anything over 3:00. To change the narration, edit the `say`
 lines in `store/hackathon/video/render.mjs` and run `node store/hackathon/video/render.mjs` first

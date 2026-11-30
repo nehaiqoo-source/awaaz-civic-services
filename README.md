@@ -31,9 +31,9 @@ The catalog in `src/lib/saathi/catalog.ts` is a closed, hand-curated list. The m
 | Surface | How | Status |
 |---|---|---|
 | Web app (PWA) | Install from Chrome, Edge or Safari (Android, iPhone, Mac, Windows, Linux) | Manifest and icons checked on the live site; install itself not tried on real devices |
-| Chrome, Edge, Brave | Extension: `release/awaaz-chrome.zip` (also at `/downloads`), or `extension/dist/chrome` | Built and packed, not yet loaded in a real Chrome |
+| Chrome, Edge, Brave | Extension: `release/awaaz-chrome.zip` (also at `/downloads`), or `extension/dist/chrome` | Loaded in Chrome on a Mac and used on x.com. Writes into the field you last clicked, including rich-text boxes such as the X post composer |
 | Firefox | Extension: `release/awaaz-firefox.zip` | Built, untested. Firefox has no speech recognition API, so typing only. Android needs a signed add-on |
-| Any browser, phones | Bookmarklet from `/mobile`, which loads the same overlay | Tested in Chromium at desktop and phone sizes, not on real phones |
+| Any browser, phones | Bookmarklet from `/mobile`, which loads the same overlay. The page explains the code and gives step-by-step setup for Android Chrome and iPhone Safari in English and Hindi | Tested in Chromium at desktop and phone sizes, not on real phones |
 | Android app (`mobile/`, Expo) | Built-in browser (WebView), native speech (`expo-speech-recognition`) and native TTS. No per-site permissions | Debug build ran on an Android 17 emulator. The release APK points at the live site and has not been run on a device |
 | iPhone and iPad | PWA through Safari, "Add to Home Screen" | A native app needs an Apple developer account, so none is built |
 | Demo pages | `/demo-form`, `/grievance` | Tested |
@@ -83,11 +83,11 @@ npm run dev                          # http://localhost:3000
 
 ## How a spoken answer becomes a field value
 
-1. `overlay/scan.ts` reads visible, enabled controls: label (label/for, wrapping label, aria, placeholder), type, select options and radio groups.
-2. For each field the assistant speaks the question, then listens (`overlay/voice.ts`).
-3. `POST /api/fill` validates the answer for that field's type. It understands Hindi and English spoken digits ("नौ आठ… double nine") for phone and number fields, spoken emails ("dot", "at the rate"), dates ("15 August 1990", or numeric day-first), and option matching (exact, partial, yes/no in Hindi and English). Free text is cleaned and passed through. If the rules fail and an API key exists, Claude maps the answer.
+1. `overlay/scan.ts` reads visible, enabled controls: label (label/for, wrapping label, aria, placeholder), type, select options and radio groups. Rich-text boxes (`contenteditable`) count too. If you clicked a field before opening Awaaz, that field comes first, and a clicked rich-text box or textarea is the only field (so on X it writes the post, not the search box). Text inputs whose name, label or placeholder says email are treated as email fields.
+2. For each field the assistant speaks the question, then listens (`overlay/voice.ts`). It waits for 1.8 s of silence instead of stopping at the first pause, keeps up to 5 alternative transcripts, and uses the first one that passes validation. Email answers are heard in Indian English, and the question gives a spoken example ("neha at the rate gmail dot com").
+3. `POST /api/fill` validates the answer for that field's type. It understands Hindi and English spoken digits ("नौ आठ… double nine") for phone and number fields, spoken emails ("dot", "at the rate", "एट द रेट", "जीमेल डॉट कॉम", with lead-ins like "my email is" removed), dates ("15 August 1990", or numeric day-first), and option matching (exact, partial, yes/no in Hindi and English). Free text is cleaned and passed through. If the rules fail and an API key exists, Claude maps the answer.
 4. "Say everything" mode maps one free-form recording onto all fields with Claude. It needs the API key.
-5. `overlay/apply.ts` writes the value with the native setter plus `input` and `change` events, so React, Angular and Vue forms notice it. Undo restores the previous value.
+5. `overlay/apply.ts` writes the value with the native setter plus `input` and `change` events, so React, Angular and Vue forms notice it. Rich-text boxes are written with `insertText`, which editors such as X's composer register. Undo restores the previous value.
 
 ## Voice commands (beyond forms)
 
@@ -130,9 +130,11 @@ Limits: in the mobile app the native side proxies `/api/act` (bridge message `ac
 npm test && npm run typecheck && npm run lint && npm run build
 ```
 
-165 tests cover voice commands, permissions and policy, the normalizers, sensitive-field rules, server fill logic, form scanning and filling in jsdom, the native host controller, mobile URL and API rules, the full guided session (overlay and server logic with a fake voice), panel UI, extension manifests, API-base rules, the grievance flow, Saathi matching, chat and catalog rules, SEO pages and sitemap, photo and EXIF checks, and the Blob repository with a fake client.
+196 tests cover voice commands, speech alternatives and silence handling, spoken emails, rich-text boxes and the clicked-field rule, permissions and policy, the normalizers, sensitive-field rules, server fill logic, form scanning and filling in jsdom, the native host controller, mobile URL and API rules, the full guided session (overlay and server logic with a fake voice), panel UI, extension manifests, API-base rules, the grievance flow, Saathi matching, chat and catalog rules, SEO pages and sitemap, photo and EXIF checks, and the Blob repository with a fake client.
 
 The demo form was also filled end to end in headless Chromium against the production build, at desktop and 390x800 phone sizes, with browser speech APIs replaced by a script. That covered React-controlled inputs, a select, a radio, a checkbox and a date, with Aadhaar left empty.
+
+The demo form was also filled with a real voice in desktop Chrome, recorded for the demo video. The email and the date each needed a second try.
 
 On the live site, a complaint was submitted, a photo uploaded and the status checked with `hasPhoto` and `hasLocation` true.
 
@@ -140,8 +142,8 @@ On the live site, a complaint was submitted, a photo uploaded and the status che
 
 - A physical phone was never used. The release APK was built but not run, and iOS is not bundled at all.
 - `react-native-webview` 14.0.1 types omit `ref`. `mobile/App.tsx` uses a narrow cast that was checked against the library source.
-- Real microphone input and speech quality were not tested (no mic here). Browser speech recognition varies by browser and language, and it sends audio to the browser vendor.
-- The extension was built but never loaded into Chrome or Firefox, so the background-worker proxy is untested in a real extension runtime.
+- Real microphone input was tried by the team in desktop Chrome only (English answers on the demo form). Hindi speech quality with a real mic is not measured. Browser speech recognition varies by browser and language, and it sends audio to the browser vendor.
+- The Chrome extension was loaded on a Mac and used on x.com. The rich-text fix that followed was tested in jsdom, not again in Chrome. The Firefox build was never loaded.
 - AI mapping and the Saathi "look closer" step were never run against the live API (no key available). Only the rules path ran end to end. For the AI path, unit tests cover only the validation of model output.
 - The on-device photo description was tried on one pothole photo in a desktop browser. It was not tried on a phone.
 - The bookmarklet is blocked on sites with a strict Content-Security-Policy, and the extension is the answer there. Running bookmarklets from the Chrome Android address bar or Safari bookmarks is the documented workaround, untested on real phones.
@@ -154,3 +156,7 @@ On the live site, a complaint was submitted, a photo uploaded and the status che
 - SEO: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph image, JSON-LD, and 17 help guides in English (`/help/...`) and Hindi (`/hi/help/...`) with hreflang. Guides take their links and document lists from the closed Saathi catalog, and use no helpline numbers or timelines. To verify the site in Google Search Console, set `GOOGLE_SITE_VERIFICATION` in Vercel. No search-volume data is bundled; check keywords in Keyword Planner and Search Console.
 - Play Store: see `store/play/` (`RELEASE.md`, `LISTING.md`, `DATA_SAFETY.md`, graphics). The signed bundle and the upload key stay out of git. Privacy policy: `/privacy`.
 - Saathi chat: `/saathi` is now a chat. It asks at most two short questions (for example which kind of pension) and then shows services from the closed catalog. It is rule-based, with no AI and no network call, so it cannot invent a link or number. Logic: `src/lib/saathi/chat.ts`. Added CPENGRAMS and EPFO to the catalog (both URLs returned HTTP 200 on 2026-11-21).
+
+## Demo video
+
+`store/hackathon/video/` builds the submission video. `render.mjs` renders the animated parts (`scenes.html`) frame by frame in headless Chrome, with voice-over from macOS `say`. `edit-demo.mjs` trims the live recording (`release/video/recordings/demo-raw.mp4`) and plays long pauses at 4x. `stitch.mjs` joins everything into `release/video/awaaz-demo.mp4` and fails if it is longer than 3:00. Recordings and output stay out of git. Script and timings: `store/hackathon/demo-video-script.md`.
